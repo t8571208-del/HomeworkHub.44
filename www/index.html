@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4F46E5" />
+  <title>ติดตามการบ้าน</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Thai", "Sarabun", sans-serif;
+      background: #F1F5F9;
+      color: #1E293B;
+      padding-bottom: 36px;
+    }
+    header {
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      color: #FFFFFF;
+      padding: 20px 16px 18px;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.25);
+    }
+    header h1 { margin: 0 0 4px; font-size: 22px; }
+    header p { margin: 0; font-size: 13px; opacity: 0.9; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .stat-num { font-size: 19px; font-weight: 700; display: block; line-height: 1.2; }
+    .stat-label { font-size: 11px; opacity: 0.92; }
+    main { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+    }
+    .form-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: #312E81;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #1E293B;
+      background: #F8FAFC;
+      margin-bottom: 10px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4F46E5;
+      background: #FFFFFF;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-row { display: flex; gap: 8px; }
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-primary {
+      flex: 1;
+      background: #4F46E5;
+      color: #FFFFFF;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+    .btn-secondary {
+      background: #E2E8F0;
+      color: #334155;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 2px;
+    }
+    .filter-btn {
+      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #334155;
+      font-size: 13px;
+    }
+    .filter-btn.active { background: #4F46E5; color: #FFFFFF; }
+    .hw-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.07);
+      border-left: 5px solid #4F46E5;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .hw-item.overdue { border-left-color: #DC2626; }
+    .hw-item.soon { border-left-color: #D97706; }
+    .hw-item.done { border-left-color: #10B981; opacity: 0.72; }
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 50%;
+      border: 2px solid #94A3B8;
+      background: #FFFFFF;
+      color: #FFFFFF;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      padding: 0;
+    }
+    .check-btn.checked { background: #10B981; border-color: #10B981; }
+    .hw-body { flex: 1; min-width: 0; }
+    .hw-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      word-break: break-word;
+    }
+    .hw-item.done .hw-title { text-decoration: line-through; color: #64748B; }
+    .hw-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-subject { background: #EEF2FF; color: #4338CA; }
+    .badge-overdue { background: #FEE2E2; color: #B91C1C; }
+    .badge-today { background: #FEF3C7; color: #B45309; }
+    .badge-soon { background: #FFEDD5; color: #C2410C; }
+    .badge-normal { background: #E0F2FE; color: #0369A1; }
+    .badge-done { background: #D1FAE5; color: #047857; }
+    .badge-high { background: #FCE7F3; color: #BE185D; }
+    .badge-urgent { background: #DC2626; color: #FFFFFF; }
+    .hw-note {
+      font-size: 13px;
+      color: #64748B;
+      margin: 4px 0 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hw-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .btn-mini {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+    .btn-mini.danger { background: #FEF2F2; color: #DC2626; }
+    .btn-mini.danger-confirm { background: #DC2626; color: #FFFFFF; }
+    .empty {
+      text-align: center;
+      padding: 30px 16px;
+      color: #64748B;
+      font-size: 14px;
+      background: #FFFFFF;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ติดตามการบ้าน</h1>
+    <p id="today-text"></p>
+    <div class="stats">
+      <div class="stat-box"><span class="stat-num" id="stat-pending">0</span><span class="stat-label">ค้างส่ง</span></div>
+      <div class="stat-box"><span class="stat-num" id="stat-overdue">0</span><span class="stat-label">เลยกำหนด</span></div>
+      <div class="stat-box"><span class="stat-num" id="stat-soon">0</span><span class="stat-label">ใกล้ส่ง</span></div>
+      <div class="stat-box"><span class="stat-num" id="stat-done">0</span><span class="stat-label">เสร็จแล้ว</span></div>
+    </div>
+  </header>
+
+  <main>
+    <form class="card" id="hw-form">
+      <div class="form-title" id="form-title">เพิ่มการบ้านใหม่</div>
+
+      <label for="title">ชื่องาน / การบ้าน *</label>
+      <input id="title" type="text" placeholder="เช่น แบบฝึกหัดบทที่ 3 หน้า 45" required />
+
+      <div class="row-2">
+        <div>
+          <label for="subject">วิชา</label>
+          <input id="subject" type="text" placeholder="เช่น คณิตศาสตร์" />
+        </div>
+        <div>
+          <label for="priority">ความสำคัญ</label>
+          <select id="priority">
+            <option value="normal">ปกติ</option>
+            <option value="high">สำคัญ</option>
+            <option value="urgent">ด่วนมาก</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="dueDate">วันกำหนดส่ง *</label>
+      <input id="dueDate" type="date" required />
+
+      <label for="note">รายละเอียดเพิ่มเติม</label>
+      <textarea id="note" rows="2" placeholder="เช่น ส่งในสมุดสีเขียวก่อนคาบแรก"></textarea>
+
+      <div class="btn-row">
+        <button type="submit" class="btn-primary" id="submit-btn">บันทึกการบ้าน</button>
+        <button type="button" class="btn-secondary" id="cancel-btn" style="display:none;">ยกเลิก</button>
+      </div>
+    </form>
+
+    <div class="filters" id="filters">
+      <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด</button>
+      <button type="button" class="filter-btn" data-filter="pending">ยังไม่เสร็จ</button>
+      <button type="button" class="filter-btn" data-filter="overdue">เลยกำหนด</button>
+      <button type="button" class="filter-btn" data-filter="done">เสร็จแล้ว</button>
+    </div>
+
+    <div id="hw-list"></div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'hw_tracker_items_v1';
+    const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    let items = loadItems();
+    let currentFilter = 'all';
+    let editingId = null;
+    let confirmDeleteId = null;
+
+    const form = document.getElementById('hw-form');
+    const formTitle = document.getElementById('form-title');
+    const titleInput = document.getElementById('title');
+    const subjectInput = document.getElementById('subject');
+    const priorityInput = document.getElementById('priority');
+    const dueDateInput = document.getElementById('dueDate');
+    const noteInput = document.getElementById('note');
+    const submitBtn = document.getElementById('submit-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const listEl = document.getElementById('hw-list');
+    const filtersEl = document.getElementById('filters');
+
+    function loadItems() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function getTodayLocal() {
+      const n = new Date();
+      return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+
+    function toDateInputValue(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function diffDays(dateStr) {
+      return Math.round((parseLocalDate(dateStr) - getTodayLocal()) / 86400000);
+    }
+
+    function formatThaiDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return `${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      });
+    }
+
+    function setDefaultDate() {
+      const tomorrow = getTodayLocal();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      dueDateInput.value = toDateInputValue(tomorrow);
+    }
+
+    function resetForm() {
+      editingId = null;
+      form.reset();
+      setDefaultDate();
+      formTitle.textContent = 'เพิ่มการบ้านใหม่';
+      submitBtn.textContent = 'บันทึกการบ้าน';
+      cancelBtn.style.display = 'none';
+    }
+
+    function render() {
+      document.getElementById('today-text').textContent = 'วันนี้ ' + formatThaiDate(toDateInputValue(getTodayLocal()));
+
+      let pending = 0, overdue = 0, soon = 0, done = 0;
+      items.forEach(function (it) {
+        if (it.done) {
+          done++;
+        } else {
+          pending++;
+          const d = diffDays(it.dueDate);
+          if (d < 0) overdue++;
+          else if (d <= 3) soon++;
+        }
+      });
+
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-overdue').textContent = overdue;
+      document.getElementById('stat-soon').textContent = soon;
+      document.getElementById('stat-done').textContent = done;
+
+      const filtered = items.filter(function (it) {
+        if (currentFilter === 'pending') return !it.done;
+        if (currentFilter === 'overdue') return !it.done && diffDays(it.dueDate) < 0;
+        if (currentFilter === 'done') return it.done;
+        return true;
+      });
+
+      filtered.sort(function (a, b) {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">ยังไม่มีรายการการบ้านในหมวดนี้</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function (it) {
+        const d = diffDays(it.dueDate);
+        let cardClass = 'hw-item';
+        let statusBadge = '';
+
+        if (it.done) {
+          cardClass += ' done';
+          statusBadge = '<span class="badge badge-done">ส่งแล้ว</span>';
+        } else if (d < 0) {
+          cardClass += ' overdue';
+          statusBadge = `<span class="badge badge-overdue">เลยกำหนด ${Math.abs(d)} วัน</span>`;
+        } else if (d === 0) {
+          cardClass += ' soon';
+          statusBadge = '<span class="badge badge-today">ส่งวันนี้!</span>';
+        } else if (d === 1) {
+          cardClass += ' soon';
+          statusBadge = '<span class="badge badge-soon">พรุ่งนี้</span>';
+        } else if (d <= 3) {
+          cardClass += ' soon';
+          statusBadge = `<span class="badge badge-soon">อีก ${d} วัน</span>`;
+        } else {
+          statusBadge = `<span class="badge badge-normal">อีก ${d} วัน</span>`;
+        }
+
+        let prioBadge = '';
+        if (it.priority === 'urgent') prioBadge = '<span class="badge badge-urgent">ด่วนมาก</span>';
+        else if (it.priority === 'high') prioBadge = '<span class="badge badge-high">สำคัญ</span>';
+
+        const subjectBadge = it.subject ? `<span class="badge badge-subject">${escapeHtml(it.subject)}</span>` : '';
+        const noteHtml = it.note ? `<div class="hw-note">${escapeHtml(it.note)}</div>` : '';
+        const delLabel = confirmDeleteId === it.id ? 'กดอีกครั้งเพื่อลบ' : 'ลบ';
+        const delClass = confirmDeleteId === it.id ? 'btn-mini danger-confirm' : 'btn-mini danger';
+
+        return `
+          <div class="${cardClass}">
+            <button type="button" class="check-btn ${it.done ? 'checked' : ''}" data-action="toggle" data-id="${it.id}">${it.done ? '✓' : ''}</button>
+            <div class="hw-body">
+              <div class="hw-title">${escapeHtml(it.title)}</div>
+              <div class="hw-meta">
+                ${subjectBadge}
+                ${prioBadge}
+                ${statusBadge}
+              </div>
+              <div class="hw-meta">กำหนดส่ง: ${formatThaiDate(it.dueDate)}</div>
+              ${noteHtml}
+              <div class="hw-actions">
+                <button type="button" class="btn-mini" data-action="edit" data-id="${it.id}">แก้ไข</button>
+                <button type="button" class="${delClass}" data-action="delete" data-id="${it.id}">${delLabel}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const dueDate = dueDateInput.value;
+      if (!title || !dueDate) return;
+
+      const data = {
+        title: title,
+        subject: subjectInput.value.trim(),
+        priority: priorityInput.value,
+        dueDate: dueDate,
+        note: noteInput.value.trim()
+      };
+
+      if (editingId) {
+        items = items.map(function (it) {
+          return it.id === editingId ? Object.assign({}, it, data) : it;
+        });
+      } else {
+        items.push(Object.assign({
+          id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
+          done: false
+        }, data));
+      }
+
+      saveItems();
+      resetForm();
+      render();
+    });
+
+    cancelBtn.addEventListener('click', resetForm);
+
+    filtersEl.addEventListener('click', function (e) {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(function (el) {
+        el.classList.toggle('active', el === btn);
+      });
+      confirmDeleteId = null;
+      render();
+    });
+
+    listEl.addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === 'toggle') {
+        items = items.map(function (it) {
+          return it.id === id ? Object.assign({}, it, { done: !it.done }) : it;
+        });
+        confirmDeleteId = null;
+        saveItems();
+        render();
+      } else if (action === 'edit') {
+        const target = items.find(function (it) { return it.id === id; });
+        if (!target) return;
+        editingId = id;
+        titleInput.value = target.title;
+        subjectInput.value = target.subject || '';
+        priorityInput.value = target.priority || 'normal';
+        dueDateInput.value = target.dueDate;
+        noteInput.value = target.note || '';
+        formTitle.textContent = 'แก้ไขการบ้าน';
+        submitBtn.textContent = 'บันทึกการแก้ไข';
+        cancelBtn.style.display = 'inline-block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'delete') {
+        if (confirmDeleteId === id) {
+          items = items.filter(function (it) { return it.id !== id; });
+          confirmDeleteId = null;
+          if (editingId === id) resetForm();
+          saveItems();
+        } else {
+          confirmDeleteId = id;
+        }
+        render();
+      }
+    });
+
+    setDefaultDate();
+    render();
+  </script>
+</body>
+</html>
