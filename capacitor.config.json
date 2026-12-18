@@ -1,0 +1,8 @@
+{
+  "appId": "com.example.homeworktracker",
+  "appName": "ติดตามการบ้าน",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
