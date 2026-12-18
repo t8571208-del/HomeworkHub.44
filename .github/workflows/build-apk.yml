@@ -29,9 +29,21 @@ jobs:
 
       - name: Prepare web assets
         run: |
+          echo "=== Root files ==="
+          ls -la
           mkdir -p www
-          cp index.html www/index.html
-          if [ -f manifest.json ]; then cp manifest.json www/manifest.json; fi
+          if [ -f index.html ] && [ ! -f www/index.html ]; then
+            cp index.html www/index.html
+          fi
+          if [ -f manifest.json ] && [ ! -f www/manifest.json ]; then
+            cp manifest.json www/manifest.json
+          fi
+          echo "=== www files ==="
+          ls -la www
+          if [ ! -f www/index.html ]; then
+            echo "ERROR: ไม่พบไฟล์ www/index.html"
+            exit 1
+          fi
 
       - name: Add and sync Android platform
         run: |
@@ -40,10 +52,11 @@ jobs:
 
       - name: Accept Android SDK licenses and install SDK
         run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           set +o pipefail
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           set -o pipefail
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build Debug APK
         working-directory: android
